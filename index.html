@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flag Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+        }
+
+        .flag-image {
+            width: 300px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            background: #f0f0f0;
+        }
+
+        .question-number {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 3px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .option:hover:not(.correct):not(.incorrect) {
+            background: #e3f2fd;
+            border-color: #2196f3;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background: #2196f3;
+            color: white;
+            border-color: #1976d2;
+        }
+
+        .option.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #388e3c;
+        }
+
+        .option.incorrect {
+            background: #f44336;
+            color: white;
+            border-color: #d32f2f;
+        }
+
+        .score {
+            background: linear-gradient(45deg, #4caf50, #8bc34a);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        button:hover:not(:disabled) {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .feedback {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .loading {
+            color: #666;
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            .flag-image {
+                width: 100%;
+                max-width: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 Flag Quiz</h1>
+        
+        <div class="score" id="score">Loading...</div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="question-number" id="questionNumber">Loading questions...</div>
+        
+        <div class="question-container">
+            <img id="flagImage" class="flag-image loading" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjBmMGYwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkxvYWRpbmcgRmxhZzwvdGV4dD48L3N2Zz4=" alt="Flag">
+        </div>
+        
+        <div class="options" id="options">
+            <div class="loading">Loading options...</div>
+        </div>
+        
+        <div id="feedback" class="feedback"></div>
+        
+        <div class="controls">
+            <button id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+            <button id="newQuizBtn" onclick="startNewQuiz()" style="display: none;">New Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 0;
+        let score = 0;
+        let questions = [];
+        let selectedAnswer = null;
+        let totalQuestions = 10;
+        let currentQuestionData = null;
+        let nextTimeout = null;
+
+        // Initialize the quiz
+        async function init() {
+            document.getElementById('score').textContent = 'Loading...';
+            await loadQuestions();
+            if (questions.length === 0) {
+                alert('No questions found! Check database.');
+                return;
+            }
+            startQuiz();
+        }
+
+        // Load questions from database
+        async function loadQuestions() {
+            try {
+                console.log('Loading questions...');
+                const response = await fetch('get_questions.php');
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                questions = await response.json();
+                console.log('Loaded', questions.length, 'questions');
+                shuffleArray(questions);
+            } catch (error) {
+                console.error('Error loading questions:', error);
+                document.getElementById('score').textContent = 'Error loading questions';
+                alert('Error loading questions: ' + error.message + '\nCheck get_questions.php');
+            }
+        }
+
+        // Start new quiz
+        function startQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            if (nextTimeout) clearTimeout(nextTimeout);
+            document.getElementById('nextBtn').style.display = 'inline-block';
+            document.getElementById('newQuizBtn').style.display = 'none';
+            document.getElementById('nextBtn').disabled = true;
+            showQuestion();
+        }
+
+        // Show current question
+        function showQuestion() {
+            if (currentQuestion >= totalQuestions) {
+                showResults();
+                return;
+            }
+
+            currentQuestionData = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestion + 1} of ${totalQuestions}`;
+            document.getElementById('flagImage').src = `images/flags/${currentQuestionData.question_image}?t=${Date.now()}`;
+            document.getElementById('score').textContent = `Score: ${score}/${currentQuestion}`;
+            
+            const options = document.getElementById('options');
+            options.innerHTML = `
+                <div class="option" onclick="selectAnswer('A')">${currentQuestionData.option_a}</div>
+                <div class="option" onclick="selectAnswer('B')">${currentQuestionData.option_b}</div>
+                <div class="option" onclick="selectAnswer('C')">${currentQuestionData.option_c}</div>
+                <div class="option" onclick="selectAnswer('D')">${currentQuestionData.option_d}</div>
+            `;
+            
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('nextBtn').disabled = true;
+            selectedAnswer = null;
+            updateProgress();
+        }
+
+        // Select answer
+        function selectAnswer(answer) {
+            selectedAnswer = answer;
+            const options = document.querySelectorAll('.option');
+            options.forEach((option, index) => {
+                const optionLetter = String.fromCharCode(65 + index);
+                option.classList.remove('selected', 'correct', 'incorrect');
+                if (optionLetter === answer) {
+                    option.classList.add('selected');
+                }
+            });
+            // Enable Next button immediately
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        // Check answer and show feedback
+        function checkAnswer() {
+            if (!selectedAnswer || !currentQuestionData) return;
+
+            const options = document.querySelectorAll('.option');
+            const correctAnswer = currentQuestionData.correct_answer;
+            
+            options.forEach((option, index) => {
+                const optionLetter = String.fromCharCode(65 + index);
+                option.classList.remove('selected');
+                
+                if (optionLetter === correctAnswer) {
+                    option.classList.add('correct');
+                } else if (optionLetter === selectedAnswer && selectedAnswer !== correctAnswer) {
+                    option.classList.add('incorrect');
+                }
+            });
+
+            const feedback = document.getElementById('feedback');
+            if (selectedAnswer === correctAnswer) {
+                score++;
+                feedback.textContent = `✅ Correct! This is the flag of ${currentQuestionData.country_name}`;
+                feedback.className = 'feedback correct';
+            } else {
+                feedback.textContent = `❌ Incorrect. This is the flag of ${currentQuestionData.country_name}`;
+                feedback.className = 'feedback incorrect';
+            }
+            
+            feedback.style.display = 'block';
+            updateScore();
+        }
+
+        // Next question
+        function nextQuestion() {
+            if (!selectedAnswer) return;
+            
+            // Clear any existing timeout
+            if (nextTimeout) clearTimeout(nextTimeout);
+            
+            // Show feedback immediately
+            checkAnswer();
+            
+            // Move to next question after 1.5 seconds
+            nextTimeout = setTimeout(() => {
+                currentQuestion++;
+                selectedAnswer = null;
+                showQuestion();
+            }, 1500);
+        }
+
+        // Show final results
+        function showResults() {
+            document.getElementById('questionNumber').textContent = '🎉 Quiz Complete!';
+            document.getElementById('score').textContent = `Final Score: ${score}/${totalQuestions} (${Math.round(score/totalQuestions*100)}%)`;
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('newQuizBtn').style.display = 'inline-block';
+            document.getElementById('progressFill').style.width = '100%';
+        }
+
+        // Start new quiz
+        function startNewQuiz() {
+            if (nextTimeout) clearTimeout(nextTimeout);
+            shuffleArray(questions);
+            startQuiz();
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+        }
+
+        // Update score display
+        function updateScore() {
+            document.getElementById('score').textContent = `Score: ${score}/${currentQuestion + 1}`;
+        }
+
+        // Shuffle array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= 'A' && e.key <= 'D') {
+                selectAnswer(e.key.toUpperCase());
+                e.preventDefault();
+            } else if (e.key === 'Enter' && selectedAnswer) {
+                nextQuestion();
+                e.preventDefault();
+            }
+        });
+
+        // Initialize when page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
